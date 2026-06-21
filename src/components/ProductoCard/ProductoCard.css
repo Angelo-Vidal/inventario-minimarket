@@ -1,0 +1,81 @@
+.producto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.1rem;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.producto:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-acento);
+}
+
+.producto__cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.producto__nombre {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.producto__categoria {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--color-texto-suave);
+}
+
+.producto__datos {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
+}
+
+.producto__precio {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.producto__stock {
+  font-size: 0.85rem;
+  color: var(--color-texto-suave);
+}
+
+.producto__acciones {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.badge--ok {
+  background: rgba(47, 158, 111, 0.15);
+  color: #2f9e6f;
+}
+
+.badge--bajo {
+  background: rgba(217, 142, 4, 0.15);
+  color: #c47f00;
+}
+
+.badge--agotado {
+  background: rgba(214, 69, 69, 0.15);
+  color: #d64545;
+}

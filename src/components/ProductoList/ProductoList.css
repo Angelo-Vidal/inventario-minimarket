@@ -1,0 +1,14 @@
+.lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.lista__vacio {
+  text-align: center;
+  color: var(--color-texto-suave);
+  padding: 2rem;
+  background: var(--color-superficie);
+  border: 1px dashed var(--color-borde);
+  border-radius: 12px;
+}

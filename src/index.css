@@ -1,0 +1,66 @@
+:root {
+  /* Paleta y tokens de diseño reutilizados por toda la app */
+  --color-fondo: #14161c;
+  --color-superficie: #1c1f29;
+  --color-borde: #2a2e3a;
+  --color-texto: #e9ecf2;
+  --color-texto-suave: #99a0b0;
+  --color-acento: #4f8cff;
+
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: var(--color-texto);
+  background: var(--color-fondo);
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+/* Botones reutilizables en toda la aplicación */
+.btn {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: filter 0.12s ease, background 0.12s ease;
+}
+
+.btn:hover {
+  filter: brightness(1.08);
+}
+
+.btn--primario {
+  background: var(--color-acento);
+  color: #fff;
+}
+
+.btn--secundario {
+  background: transparent;
+  border-color: var(--color-borde);
+  color: var(--color-texto);
+}
+
+.btn--peligro {
+  background: transparent;
+  border-color: rgba(214, 69, 69, 0.5);
+  color: #e57373;
+}
+
+.btn--icono {
+  background: var(--color-fondo);
+  border-color: var(--color-borde);
+  color: var(--color-texto);
+  width: 2.1rem;
+  padding: 0.4rem 0;
+  font-size: 1.1rem;
+  line-height: 1;
+}
