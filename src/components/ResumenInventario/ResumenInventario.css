@@ -1,0 +1,41 @@
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.9rem;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.1rem 1.2rem;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-left: 4px solid var(--color-acento);
+  border-radius: 12px;
+}
+
+.tarjeta__valor {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.tarjeta__etiqueta {
+  font-size: 0.82rem;
+  color: var(--color-texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tarjeta--alerta {
+  border-left-color: #d98e04;
+}
+
+.tarjeta--critico {
+  border-left-color: #d64545;
+}
+
+.tarjeta--ok {
+  border-left-color: #2f9e6f;
+}
