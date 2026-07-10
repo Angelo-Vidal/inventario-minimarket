@@ -1,12 +1,22 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { productosIniciales } from '../data/productosIniciales'
 import { estadoStock } from '../utils/formato'
+import { cargarProductos, guardarProductos } from '../utils/storage'
 
 // Custom hook que centraliza el estado del inventario y la lógica CRUD.
 // Mantener esto fuera de los componentes permite reemplazar más adelante la
 // fuente de datos (localStorage o API externa) sin tocar la interfaz.
 export function useInventario() {
-  const [productos, setProductos] = useState(productosIniciales)
+  // Persistencia local: el estado inicial se hidrata desde localStorage (o
+  // los datos semilla si es la primera vez / no hay datos válidos guardados).
+  const [productos, setProductos] = useState(() => cargarProductos(productosIniciales))
+  const [errorGuardado, setErrorGuardado] = useState(null)
+
+  // Cada cambio en el inventario se persiste automáticamente.
+  useEffect(() => {
+    const error = guardarProductos(productos)
+    setErrorGuardado(error)
+  }, [productos])
 
   // CREAR: agrega un producto nuevo generando un id incremental.
   const agregarProducto = (datos) => {
@@ -49,6 +59,7 @@ export function useInventario() {
   return {
     productos,
     resumen,
+    errorGuardado,
     agregarProducto,
     actualizarProducto,
     ajustarStock,
