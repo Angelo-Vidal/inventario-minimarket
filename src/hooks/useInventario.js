@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { productosIniciales } from '../data/productosIniciales'
 import { estadoStock } from '../utils/formato'
 import { cargarProductos, guardarProductos } from '../utils/storage'
@@ -12,31 +12,30 @@ export function useInventario() {
   const [productos, setProductos] = useState(() => cargarProductos(productosIniciales))
   const [errorGuardado, setErrorGuardado] = useState(null)
 
-  // Cada cambio en el inventario se persiste automáticamente.
-  useEffect(() => {
-    const error = guardarProductos(productos)
-    setErrorGuardado(error)
-  }, [productos])
+  // Cada acción CRUD actualiza el estado y persiste el resultado en el mismo
+  // paso (en vez de un efecto separado, para no disparar renders en cascada).
+  const guardarYActualizar = (nuevaLista) => {
+    setProductos(nuevaLista)
+    setErrorGuardado(guardarProductos(nuevaLista))
+  }
 
   // CREAR: agrega un producto nuevo generando un id incremental.
   const agregarProducto = (datos) => {
-    setProductos((prev) => {
-      const nuevoId = prev.length ? Math.max(...prev.map((p) => p.id)) + 1 : 1
-      return [...prev, { id: nuevoId, ...datos }]
-    })
+    const nuevoId = productos.length ? Math.max(...productos.map((p) => p.id)) + 1 : 1
+    guardarYActualizar([...productos, { id: nuevoId, ...datos }])
   }
 
   // ACTUALIZAR: reemplaza los campos editados de un producto existente.
   const actualizarProducto = (id, cambios) => {
-    setProductos((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, ...cambios } : p)),
+    guardarYActualizar(
+      productos.map((p) => (p.id === id ? { ...p, ...cambios } : p)),
     )
   }
 
   // ACTUALIZAR (atajo): suma o resta unidades de stock sin bajar de 0.
   const ajustarStock = (id, delta) => {
-    setProductos((prev) =>
-      prev.map((p) =>
+    guardarYActualizar(
+      productos.map((p) =>
         p.id === id ? { ...p, stock: Math.max(0, p.stock + delta) } : p,
       ),
     )
@@ -44,7 +43,7 @@ export function useInventario() {
 
   // ELIMINAR: quita un producto del inventario.
   const eliminarProducto = (id) => {
-    setProductos((prev) => prev.filter((p) => p.id !== id))
+    guardarYActualizar(productos.filter((p) => p.id !== id))
   }
 
   // Métricas derivadas para el panel de resumen.

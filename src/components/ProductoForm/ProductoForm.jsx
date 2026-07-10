@@ -16,7 +16,7 @@ const VACIO = {
 // Formulario controlado para crear o editar un producto.
 // - Si recibe `productoEditar`, precarga sus valores (modo edición).
 // - Comunica el resultado al padre mediante `onGuardar` y `onCancelar`.
-function ProductoForm({ productoEditar, onGuardar, onCancelar }) {
+function ProductoForm({ productoEditar, productos, onGuardar, onCancelar }) {
   const [form, setForm] = useState(() =>
     productoEditar
       ? {
@@ -84,6 +84,19 @@ function ProductoForm({ productoEditar, onGuardar, onCancelar }) {
     // Validación básica de formulario (estado de error controlado).
     if (form.nombre.trim().length < 2) {
       setError('El nombre debe tener al menos 2 caracteres.')
+      return
+    }
+    const nombreDuplicado = productos?.some(
+      (p) =>
+        p.id !== productoEditar?.id &&
+        p.nombre.trim().toLowerCase() === form.nombre.trim().toLowerCase(),
+    )
+    if (nombreDuplicado) {
+      setError('Ya existe un producto con ese nombre.')
+      return
+    }
+    if (!CATEGORIAS.includes(form.categoria)) {
+      setError('Selecciona una categoría válida.')
       return
     }
     if (form.precio === '' || Number.isNaN(Number(form.precio)) || Number(form.precio) <= 0) {
