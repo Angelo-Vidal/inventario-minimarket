@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import './ProductoForm.css'
 import { CATEGORIAS } from '../../data/productosIniciales'
+import { buscarProductoPorCodigo } from '../../utils/catalogoExterno'
 
 // Estado inicial de un formulario vacío (modo "crear").
 const VACIO = {
@@ -9,6 +10,7 @@ const VACIO = {
   precio: '',
   stock: '',
   stockMinimo: '',
+  imagenUrl: '',
 }
 
 // Formulario controlado para crear o editar un producto.
@@ -23,15 +25,57 @@ function ProductoForm({ productoEditar, onGuardar, onCancelar }) {
           precio: String(productoEditar.precio),
           stock: String(productoEditar.stock),
           stockMinimo: String(productoEditar.stockMinimo),
+          imagenUrl: productoEditar.imagenUrl || '',
         }
       : VACIO,
   )
   const [error, setError] = useState('')
 
+  // Estado de la búsqueda en el catálogo externo (Open Food Facts, por
+  // código de barras / EAN).
+  const [codigoBarras, setCodigoBarras] = useState('')
+  const [resultado, setResultado] = useState(null)
+  const [buscando, setBuscando] = useState(false)
+  const [errorBusqueda, setErrorBusqueda] = useState('')
+
   const editando = Boolean(productoEditar)
 
   const handleChange = (campo) => (e) => {
     setForm((prev) => ({ ...prev, [campo]: e.target.value }))
+  }
+
+  // Consulta el catálogo externo por código de barras y muestra el
+  // resultado para autocompletar el formulario (integración con
+  // información externa mediante una solicitud HTTP real).
+  const handleBuscarCatalogo = async () => {
+    if (!codigoBarras.trim()) return
+    setBuscando(true)
+    setErrorBusqueda('')
+    setResultado(null)
+    try {
+      const encontrado = await buscarProductoPorCodigo(codigoBarras.trim())
+      if (!encontrado) {
+        setErrorBusqueda('No se encontró ningún producto con ese código de barras.')
+        return
+      }
+      setResultado(encontrado)
+    } catch (err) {
+      setErrorBusqueda(err.message)
+    } finally {
+      setBuscando(false)
+    }
+  }
+
+  const aplicarResultado = () => {
+    if (!resultado) return
+    setForm((prev) => ({
+      ...prev,
+      nombre: resultado.nombre,
+      categoria: resultado.categoriaSugerida || prev.categoria,
+      imagenUrl: resultado.imagen || prev.imagenUrl,
+    }))
+    setResultado(null)
+    setCodigoBarras('')
   }
 
   const handleSubmit = (e) => {
@@ -42,12 +86,16 @@ function ProductoForm({ productoEditar, onGuardar, onCancelar }) {
       setError('El nombre debe tener al menos 2 caracteres.')
       return
     }
-    if (Number(form.precio) <= 0) {
-      setError('El precio debe ser mayor que 0.')
+    if (form.precio === '' || Number.isNaN(Number(form.precio)) || Number(form.precio) <= 0) {
+      setError('El precio debe ser un número mayor que 0.')
       return
     }
-    if (form.stock === '' || Number(form.stock) < 0) {
+    if (form.stock === '' || Number.isNaN(Number(form.stock)) || Number(form.stock) < 0) {
       setError('El stock no puede ser negativo.')
+      return
+    }
+    if (form.stockMinimo !== '' && Number(form.stockMinimo) < 0) {
+      setError('El stock mínimo no puede ser negativo.')
       return
     }
 
@@ -57,6 +105,7 @@ function ProductoForm({ productoEditar, onGuardar, onCancelar }) {
       precio: Number(form.precio),
       stock: Number(form.stock),
       stockMinimo: Number(form.stockMinimo) || 0,
+      imagenUrl: form.imagenUrl || '',
     })
   }
 
@@ -65,6 +114,47 @@ function ProductoForm({ productoEditar, onGuardar, onCancelar }) {
       <h2 className="form__titulo">
         {editando ? 'Editar producto' : 'Nuevo producto'}
       </h2>
+
+      {!editando && (
+        <div className="form__catalogo">
+          <span className="form__catalogo-titulo">
+            Buscar en catálogo externo por código de barras (Open Food Facts)
+          </span>
+          <div className="form__catalogo-buscador">
+            <input
+              type="text"
+              inputMode="numeric"
+              placeholder="Ej: 7802910005150"
+              value={codigoBarras}
+              onChange={(e) => setCodigoBarras(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  handleBuscarCatalogo()
+                }
+              }}
+            />
+            <button
+              type="button"
+              className="btn btn--secundario"
+              onClick={handleBuscarCatalogo}
+              disabled={buscando || !codigoBarras.trim()}
+            >
+              {buscando ? 'Buscando…' : 'Buscar'}
+            </button>
+          </div>
+
+          {errorBusqueda && <p className="form__error">{errorBusqueda}</p>}
+
+          {resultado && (
+            <button type="button" className="form__catalogo-resultado" onClick={aplicarResultado}>
+              {resultado.imagen && <img src={resultado.imagen} alt="" />}
+              <span>{resultado.nombre}</span>
+              <span className="form__catalogo-usar">Usar este producto →</span>
+            </button>
+          )}
+        </div>
+      )}
 
       <label className="form__campo">
         <span>Nombre</span>

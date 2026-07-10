@@ -9,6 +9,9 @@ function ProductoCard({ producto, onAjustar, onEditar, onEliminar }) {
   return (
     <article className="producto">
       <div className="producto__cabecera">
+        {producto.imagenUrl && (
+          <img className="producto__imagen" src={producto.imagenUrl} alt="" />
+        )}
         <h3 className="producto__nombre">{producto.nombre}</h3>
         <span className={`badge badge--${estado}`}>{ETIQUETA_ESTADO[estado]}</span>
       </div>

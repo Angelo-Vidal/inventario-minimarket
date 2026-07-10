@@ -24,6 +24,16 @@
 .producto__nombre {
   margin: 0;
   font-size: 1.05rem;
+  flex: 1;
+}
+
+.producto__imagen {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #fff;
+  flex-shrink: 0;
 }
 
 .producto__categoria {
