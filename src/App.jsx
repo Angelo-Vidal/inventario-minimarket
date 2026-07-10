@@ -13,6 +13,7 @@ function App() {
   const {
     productos,
     resumen,
+    errorGuardado,
     agregarProducto,
     actualizarProducto,
     ajustarStock,
@@ -67,6 +68,12 @@ function App() {
   return (
     <div className="app">
       <Header negocio="Minimarket El Trébol" />
+
+      {errorGuardado && (
+        <p className="app__aviso app__aviso--error" role="alert">
+          ⚠️ {errorGuardado}
+        </p>
+      )}
 
       <ResumenInventario resumen={resumen} />
 

@@ -18,3 +18,16 @@
 .app__barra .filtro {
   flex: 1 1 320px;
 }
+
+.app__aviso {
+  margin: 0;
+  padding: 0.65rem 0.9rem;
+  border-radius: 9px;
+  font-size: 0.9rem;
+}
+
+.app__aviso--error {
+  background: rgba(214, 69, 69, 0.12);
+  border: 1px solid rgba(214, 69, 69, 0.4);
+  color: #e57373;
+}
