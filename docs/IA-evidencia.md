@@ -107,7 +107,7 @@ reemplazo de la fuente sea acotado.
 
 ---
 
-## Reflexión
+## Reflexión (primera entrega)
 
 La IA fue útil para **acelerar decisiones de arquitectura** y recordar buenas
 prácticas (inmutabilidad del estado, componentes controlados, separación de
@@ -115,3 +115,87 @@ responsabilidades). Todas las sugerencias fueron **revisadas, adaptadas y
 verificadas** ejecutando el proyecto; varias se modificaron (carpetas por
 componente, validaciones propias, métricas con `useMemo`, `ajustarStock`) según
 las necesidades reales del caso.
+
+---
+
+# Segunda etapa: evolución de la aplicación
+
+Continuación del uso de IA como apoyo, ahora para incorporar persistencia,
+integración externa, validaciones y manejo de errores.
+
+## 7. Persistencia local
+
+**Prompt utilizado:**
+> "Quiero que el inventario se guarde en el navegador con localStorage, sin
+> romper la app si el JSON guardado está corrupto o si el navegador no permite
+> guardar (modo privado, cuota llena). ¿Cómo lo estructuro en React?"
+
+**Recomendación obtenida:** aislar el acceso a `localStorage` en un módulo
+propio (no mezclarlo con el hook de estado) con `try/catch` tanto en la lectura
+como en la escritura, devolviendo un valor por defecto ante cualquier fallo.
+
+**Ajuste realizado / decisión:** se creó `src/utils/storage.js` con
+`cargarProductos` y `guardarProductos`. En `useInventario`, la persistencia se
+integró directamente en cada acción CRUD (`guardarYActualizar`) en vez de un
+`useEffect`, porque `eslint-plugin-react-hooks` marcó como error llamar
+`setState` de forma síncrona dentro de un efecto (`set-state-in-effect`); la
+IA explicó la regla y se aplicó la alternativa recomendada por la documentación
+de React (sincronizar el estado en el mismo evento que lo origina).
+
+## 8. Integración con Open Food Facts (y el problema de CORS)
+
+**Prompt utilizado:**
+> "Voy a consultar la API de Open Food Facts desde el navegador para buscar
+> productos por nombre y autocompletar el formulario. Dame la URL correcta y
+> cómo manejar errores de red."
+
+**Recomendación obtenida:** usar el buscador por texto de Open Food Facts y
+envolver el `fetch` en `try/catch`, separando errores de red (sin conexión) de
+respuestas HTTP no exitosas.
+
+**Problema encontrado y ajuste realizado:** al probar la búsqueda en el
+navegador (no solo por `curl`), el `fetch` fallaba con `Failed to fetch` pese a
+que la misma URL respondía `200 OK` por `curl`. Se investigó comparando las
+cabeceras de respuesta (`curl -D -`) y se confirmó que el buscador por texto
+(`search.openfoodfacts.org`) **no envía `Access-Control-Allow-Origin`**, así
+que el navegador bloquea la respuesta por política CORS. El endpoint de
+**producto por código de barras** (`world.openfoodfacts.org/api/v2/product/`)
+sí tiene `Access-Control-Allow-Origin: *`. Se decidió **rediseñar la búsqueda
+por código de barras (EAN)** en vez de por nombre — la IA propuso esta
+alternativa y ayudó a adaptar la interfaz (un campo de código + un resultado
+en vez de una lista). La integración se probó de extremo a extremo con un
+navegador real (código `7802910005150` → "leche (Lonco Leche)" con imagen),
+confirmando que la respuesta se autocompleta correctamente en el formulario.
+
+**Decisión tomada:** documentar este hallazgo en el README para que quede
+explícito que la elección de endpoint fue una decisión técnica informada, no
+un detalle menor.
+
+## 9. Validaciones adicionales y manejo de errores
+
+**Prompt utilizado:**
+> "Además de las validaciones que ya tenía (nombre mínimo, precio > 0, stock no
+> negativo), ¿qué otras validaciones y manejo de errores esperaría un profesor
+> en una evaluación de React con CRUD y API externa?"
+
+**Recomendación obtenida:** validar duplicados de datos únicos (nombre de
+producto), validar que los valores seleccionados en un `select` sigan siendo
+válidos, y agregar un `ErrorBoundary` para capturar errores de renderizado
+inesperados (los `try/catch` no cubren errores que ocurren durante el render).
+
+**Ajuste realizado:** se agregó la validación de nombre duplicado (excluyendo
+el producto en edición) en `ProductoForm`, y un componente `ErrorBoundary`
+(clase, porque los hooks no pueden implementar `componentDidCatch`) que envuelve
+`<App />` en `main.jsx`.
+
+## Reflexión (segunda etapa)
+
+En esta etapa la IA fue especialmente útil para **diagnosticar el problema de
+CORS**: en vez de asumir que la API "no funcionaba", ayudó a comparar el
+comportamiento de `curl` contra el navegador y a interpretar las cabeceras de
+respuesta para encontrar la causa real. También ayudó a entender por qué
+ESLint marcaba el `useEffect` de persistencia como un anti-patrón y qué
+alternativa seguía las reglas de React. Todas las decisiones se verificaron
+ejecutando la app en un navegador real (no solo compilando): se probó crear un
+producto por código de barras, la validación de duplicados y la persistencia
+tras recargar la página.
