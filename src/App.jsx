@@ -100,6 +100,7 @@ function App() {
         <Modal onCerrar={cerrarModal}>
           <ProductoForm
             productoEditar={productoEditar}
+            productos={productos}
             onGuardar={guardar}
             onCancelar={cerrarModal}
           />
